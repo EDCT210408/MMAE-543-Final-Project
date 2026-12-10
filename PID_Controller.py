@@ -55,6 +55,35 @@ sol = solve_ivp(dynamics, (0,10), X0)
 
 # Coded by ChatGPT
 
+
+
+theta = sol.y[:3, :]
+tolerance = 0.005
+
+for i in range(3):
+
+    outside = np.where(np.abs(theta[i]) > tolerance)[0]
+
+    if len(outside) == 0:
+        settling_time = 0
+
+    elif outside[-1] == len(sol.t) - 1:
+        settling_time = np.inf
+
+    else:
+        settling_time = sol.t[outside[-1] + 1]
+
+    print(f"Theta {i+1} settling time: {settling_time:.3f} s")
+
+from scipy.integrate import trapezoid
+
+theta = sol.y[:3, :]
+error = -theta
+
+ISE = trapezoid(np.sum(error**2, axis=0), sol.t)
+
+print("Total ISE:", ISE)
+
 import matplotlib.pyplot as plt
 
 plt.figure(figsize=(10, 5))
@@ -74,7 +103,51 @@ plt.grid()
 plt.tight_layout()
 plt.show()
 
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.integrate import trapezoid
 
+# Extract states
+theta = sol.y[:3, :]
+omega = sol.y[3:6, :]
+z = sol.y[6:9, :]
+
+# Relative joint positions and velocities
+q = T @ theta
+q_dot = T @ omega
+
+# Errors for zero reference
+e = -q
+e_dot = -q_dot
+
+# Actuator torques
+U = Kp @ e + Ki @ z + Kd @ e_dot
+
+# Total control effort
+J_u = trapezoid(np.sum(U**2, axis=0), sol.t)
+
+print("PID Total Control Effort:", J_u)
+
+# Individual actuator control efforts
+for i in range(3):
+    effort = trapezoid(U[i]**2, sol.t)
+    print(f"Actuator {i+1} Control Effort: {effort:.6f}")
+
+# Plot actuator torques
+plt.figure(figsize=(10, 5))
+
+plt.plot(sol.t, U[0], label='Torque 1')
+plt.plot(sol.t, U[1], label='Torque 2')
+plt.plot(sol.t, U[2], label='Torque 3')
+
+plt.xlabel('Time (s)')
+plt.ylabel('Actuator Torque (Nm)')
+plt.title('PID - Actuator Torque Response')
+plt.legend()
+plt.grid()
+plt.tight_layout()
+plt.savefig("PID_Control_Effort.png", dpi=300)
+plt.show()
 
 
 
