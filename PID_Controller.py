@@ -6,9 +6,9 @@ from matrices import A,B,C,E
 
 # Man made code
 
-Ki = np.diag([1, 1, 1])
-Kp = np.diag([1,0.5, 0.5])
-Kd = np.diag([5, 2, 2])
+Ki = np.diag([2,2,2])
+Kp = np.diag([10,10, 10])
+Kd = np.diag([5, 5, 1])
 
  #changes absolute angles to relative angles for ease of use 
  
