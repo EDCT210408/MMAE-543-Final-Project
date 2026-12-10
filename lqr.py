@@ -2,6 +2,8 @@ import numpy as np
 import control as ct
 from matrices import A,B,C,E 
 
+# Man made code
+
 Q = np.diag([100,100,100,1,1,1])
 R = np.diag([1,1,1])
 
