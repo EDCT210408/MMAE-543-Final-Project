@@ -1,5 +1,8 @@
 import sympy as sp
 from sympy.physics.mechanics import dynamicsymbols
+
+# Man Made Code
+
 # Defining parameters that are always positive and do not vary with time
 L1, L2, L3 = sp.symbols('L1 L2 L3', positive=True) 
 m1, m2, m3 = sp.symbols('m1 m2 m3', positive=True)
